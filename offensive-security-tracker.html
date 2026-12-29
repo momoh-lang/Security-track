@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متتبع مسار اختبار الاختراق</title>
+<meta name="claude:search" content="متتبع تقدم عربي لتعلم اختبار الاختراق من الصفر للاحتراف. علّم على كل خطوة خلصتها وشوف نسبة تقدمك في كل مرحلة.">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17202b;--mute:#566273;--line:#d3dae2;--red:#b3213c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121923;--card:#1b2430;--ink:#e8edf3;--mute:#9aa7b8;--line:#2e3a49;--red:#ff6b81;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121923;--card:#1b2430;--ink:#e8edf3;--mute:#9aa7b8;--line:#2e3a49;--red:#ff6b81;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif}
+body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 0}
+p{margin:4px 0;color:var(--mute)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:2}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#next{font-size:.9rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0 14px}
+summary{cursor:pointer;font-weight:600;padding:14px 0}
+summary span{float:left;color:var(--red)}
+label{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+input{width:22px;height:22px;flex:none;accent-color:var(--red);margin:3px 0}
+input:checked+div{color:var(--mute);text-decoration:line-through}
+small{display:block;color:var(--mute)}
+a{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>مسار الهجوم: من الصفر للاحتراف</h1>
+<p>علّم على الخطوة بعد ما تعملها بإيدك، مش بعد ما تتفرج عليها.</p>
+<div class="top"><b id="total"></b><div class="bar"><i id="fill"></i></div><div id="next"></div></div>
+<div id="list"></div>
+<p id="status">جاري تحميل تقدمك…</p>
+<p>المصادر: <a href="https://netriders.academy" target="_blank" rel="noopener">Netriders</a>، <a href="https://maharatech.gov.eg" target="_blank" rel="noopener">مهارة تك</a>، <a href="https://elzero.org" target="_blank" rel="noopener">Elzero</a>، <a href="https://tryhackme.com" target="_blank" rel="noopener">TryHackMe</a>، <a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger</a>، <a href="https://www.hackthebox.com" target="_blank" rel="noopener">Hack The Box</a>.</p>
+<p>طبّق فقط على المعامل التدريبية أو أجهزتك، أو بتصريح مكتوب.</p>
+</main>
+<script>
+const P=[
+["1. تجهيز المعمل (أسبوع)","تثبيت VirtualBox|تثبيت Kali Linux|أخذ Snapshot للنظام|عمل حساب GitHub للملاحظات|عمل حساب TryHackMe"],
+["2. الشبكات (شهرين)","نموذج OSI و TCP/IP|عناوين IP و Subnetting|المنافذ وبروتوكولات TCP و UDP|DNS و DHCP و HTTP/HTTPS|تطبيق على Packet Tracer|تحليل ترافيك بـ Wireshark"],
+["3. Linux و Windows (شهر ونصف)","أوامر الملفات والصلاحيات|العمليات والخدمات في Linux|حل Bandit حتى المستوى 15|مستخدمين وصلاحيات Windows|أساسيات PowerShell"],
+["4. البرمجة (شهرين)","أساسيات Python|التعامل مع الملفات والطلبات في Python|كتابة Port Scanner لمعملك|أساسيات Bash|أساسيات HTML و JavaScript و SQL"],
+["5. أساسيات الأمن (شهرين)","مبادئ CIA والمخاطر|أنواع الهجمات|التشفير والـ Hashing|إدارة الهوية والصلاحيات|الجدران النارية و IDS|اختياري: امتحان Security+"],
+["6. منهجية الاختراق (3 شهور)","جمع المعلومات (Recon)|الفحص بـ Nmap|تعداد الخدمات (Enumeration)|استغلال الثغرات بـ Metasploit|رفع الصلاحيات في Linux|رفع الصلاحيات في Windows|حل 10 غرف على TryHackMe|كتابة أول تقرير اختبار"],
+["7. اختراق الويب (3 شهور)","استخدام Burp Suite|SQL Injection|XSS|ثغرات تسجيل الدخول|التحكم في الوصول (IDOR)|SSRF ورفع الملفات|حل 30 معمل على PortSwigger"],
+["8. الاحتراف (6–12 شهر)","أساسيات Active Directory|هجمات Active Directory في معمل|حل 20 جهاز على Hack The Box|المشاركة في 3 مسابقات CTF|اختياري: امتحان eJPT|اختياري: PNPT أو OSCP"],
+["9. الشغل","نشر 10 شروحات على GitHub|تجهيز CV و LinkedIn|أول تقرير Bug Bounty داخل النطاق المسموح|التقديم على تدريب أو وظيفة"]];
+const S={vb:["VirtualBox","https://www.virtualbox.org"],kali:["Kali Linux","https://www.kali.org/get-kali/"],gh:["GitHub","https://github.com"],thm:["TryHackMe","https://tryhackme.com"],net:["Netriders","https://netriders.academy"],cis:["Cisco NetAcad","https://www.netacad.com"],ws:["Wireshark Docs","https://www.wireshark.org/docs/"],mt:["مهارة تك","https://maharatech.gov.eg"],otw:["OverTheWire","https://overthewire.org/wargames/bandit/"],el:["Elzero","https://elzero.org"],sec:["Netriders Security+","https://netriders.academy/courses/security-new/"],cmp:["CompTIA","https://www.comptia.org/en-us/certifications/security/v8/"],ps:["PortSwigger","https://portswigger.net/web-security"],sql:["PortSwigger","https://portswigger.net/web-security/sql-injection"],xss:["PortSwigger","https://portswigger.net/web-security/cross-site-scripting"],auth:["PortSwigger","https://portswigger.net/web-security/authentication"],ac:["PortSwigger","https://portswigger.net/web-security/access-control"],ssrf:["PortSwigger","https://portswigger.net/web-security/ssrf"],htb:["Hack The Box","https://www.hackthebox.com"],ct:["CyberTalents","https://cybertalents.com"],ine:["INE","https://ine.com"],tcm:["TCM Security","https://certifications.tcm-sec.com"],os:["OffSec","https://www.offsec.com"],h1:["HackerOne","https://www.hackerone.com"],li:["LinkedIn","https://www.linkedin.com"]};
+const W=[
+"vb:قسم Downloads|kali:نزّل نسخة Virtual Machines|vb:تبويب Snapshots ثم Take|gh:Sign up|thm:إنشاء حساب مجاني",
+"net:كورس الشبكات|net:دروس IP و Subnetting|net:دروس TCP/UDP|net:دروس البروتوكولات|cis:كورس فيه Packet Tracer|ws:دليل المستخدم، أو غرفة Wireshark على TryHackMe",
+"mt:ابحث عن Linux|mt:ابحث عن Linux Administration|otw:لعبة Bandit|mt:ابحث عن Windows|thm:ابحث عن PowerShell",
+"el:كورس Python|el:دروس Files و Modules|thm:ابحث عن Python for Pentesters أو طبّق على معملك|thm:ابحث عن Bash Scripting|el:كورسات HTML و JavaScript و SQL",
+"sec:دروس المفاهيم|sec:دروس التهديدات|sec:دروس التشفير|sec:دروس إدارة الهوية|sec:دروس أمن الشبكات|cmp:أهداف الامتحان SY0-801",
+"thm:ابحث عن Passive Reconnaissance|thm:غرف Nmap|thm:ابحث عن Enumeration|thm:غرف Metasploit|thm:ابحث عن Linux Privilege Escalation|thm:ابحث عن Windows Privilege Escalation|thm:غرف مستوى Easy|thm:ابحث عن Writing Pentest Reports",
+"thm:ابحث عن Burp Suite|sql:دروس ومعامل|xss:دروس ومعامل|auth:دروس ومعامل|ac:دروس ومعامل|ssrf:وكمان قسم File upload|ps:ابدأ بمستوى Apprentice",
+"thm:ابحث عن Active Directory Basics|htb:Academy، قسم Active Directory|htb:ابدأ بـ Starting Point|ct:قسم المسابقات|ine:صفحة شهادة eJPT|tcm:شهادة PNPT، أو OSCP من offsec.com",
+"gh:مستودع Writeups|li:حط روابط شغلك|h1:اقرأ نطاق كل برنامج الأول|li:قسم Jobs"
+].map(r=>r.split("|"));
+const done={},boxes={};let save=null;
+const list=document.getElementById("list"),st=document.getElementById("status");
+function el(t,x,p){const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e}
+const groups=P.map(([name,s],i)=>{
+ const d=el("details","",list),h=el("summary",name,d),c=el("span","",h);
+ const ids=s.split("|").map((t,j)=>{
+  const id="p"+(i+1)+"s"+(j+1),l=el("label","",d),b=el("input","",l);b.type="checkbox";
+  const v=el("div",t,l),[k,hint]=W[i][j].split(":"),m=el("small","منين: ",v),a=el("a",S[k][0],m);
+  a.href=S[k][1];a.target="_blank";a.rel="noopener";m.appendChild(document.createTextNode("، "+hint));boxes[id]={b,t};
+  b.onchange=()=>{done[id]=b.checked;paint();cache();if(save)save(id,b.checked)};
+  return id});
+ return{d,c,ids}});
+function cache(){try{localStorage.setItem("trk",JSON.stringify(done))}catch(e){}}
+function paint(){
+ let n=0,all=0,next="";
+ groups.forEach(g=>{let k=0;g.ids.forEach(id=>{boxes[id].b.checked=!!done[id];if(done[id])k++;else if(!next)next=boxes[id].t});g.c.textContent=k+"/"+g.ids.length;n+=k;all+=g.ids.length});
+ const pc=Math.round(n/all*100);
+ document.getElementById("total").textContent="تقدمك "+pc+"% ("+n+" من "+all+")";
+ document.getElementById("fill").style.width=pc+"%";
+ document.getElementById("next").textContent=next?"خطوتك الجاية: "+next:"خلصت المسار كله";
+}
+function openCurrent(){const g=groups.find(g=>g.ids.some(id=>!done[id]));if(g)g.d.open=true}
+try{Object.assign(done,JSON.parse(localStorage.getItem("trk"))||{})}catch(e){}
+paint();openCurrent();
+(async()=>{
+ const local="التقدم محفوظ على هذا الجهاز فقط.";
+ try{
+  const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user");
+  const uid=user&&await user.id();
+  if(!uid){st.textContent=local;return}
+  const col=db.collection("data/users/"+uid),touched={};
+  const write=(id,v)=>col.doc(id).set({d:v}).then(()=>st.textContent="تقدمك محفوظ في حسابك.").catch(()=>st.textContent="تعذر الحفظ في حسابك. "+local);
+  let chain=Promise.resolve();
+  save=(id,v)=>{touched[id]=1;chain=chain.then(()=>write(id,v))};
+  col.onSnapshot(q=>{q.docs.forEach(s=>{if(boxes[s.id])done[s.id]=!!s.data().d});cache();paint();st.textContent="تقدمك محفوظ في حسابك."},()=>st.textContent=local);
+ }catch(e){st.textContent=local}
+})();
+</script>
+</body>
+</html>
